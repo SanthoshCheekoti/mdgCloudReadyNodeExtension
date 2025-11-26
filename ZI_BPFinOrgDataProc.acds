@@ -1,0 +1,23 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Core View BP Fin Org Data'
+@Metadata.ignorePropagatedAnnotations: false
+define view entity ZI_BPFinOrgDataProc as select from zzzfinorgdata_pr
+
+{
+    key process_id as MasterDataChangeProcess,
+    key process_step_no as MDChgProcessStep,
+    key source_system as MDChgProcessSrceSystem,
+    key source_id as MDChgProcessSrceObject,
+    key statement_date as StatementDate,
+    partner as BusinesPartner,
+    information_scope_code as InformationScopeCode,
+    reliability_code as ReliabilityCode,
+    revenue_currency as RevenueCurrency,
+    @Semantics: {amount.currencyCode: 'RevenueCurrency'}
+    revenue_value as RevenueValue,
+    source_recency as MDChgProcSrceLastChgdDateTime,
+    source_modified as MDChgProcessSourceModified,
+    source_modification_blip as MDChgProcessSourceModifBinary,
+    source_index as MDCChgProcessSourceIndex
+
+}
