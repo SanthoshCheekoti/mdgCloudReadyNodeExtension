@@ -1,0 +1,50 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Fin Org Process Data( TP View )'
+@Metadata.ignorePropagatedAnnotations: false
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass: #MIXED
+}
+define view entity ZI_BusinessPartnerFinOrgProcTP as select from ZI_BPFinOrgDataProc
+  association to parent I_BusinessPartnerProcessTP as _BusinessPartner       on  $projection.MasterDataChangeProcess = _BusinessPartner.MasterDataChangeProcess
+                                                                                    and $projection.MDChgProcessStep        = _BusinessPartner.MDChgProcessStep
+                                                                                    and $projection.MDChgProcessSrceSystem  = _BusinessPartner.MDChgProcessSrceSystem
+                                                                                    and $projection.MDChgProcessSrceObject  = _BusinessPartner.MDChgProcessSrceObject
+  association [0..1] to I_BPProcessKPIRecordType          as _RecordType            on  $projection.MasterDataChangeProcess = _RecordType.MasterDataChangeProcess
+                                                                                    and $projection.MDChgProcessStep        = _RecordType.MDChgProcessStep
+                                                                                    and $projection.MDChgProcessSrceSystem  = _RecordType.MDChgProcessSrceSystem
+                                                                                    and $projection.MDChgProcessSrceObject  = _RecordType.MDChgProcessSrceObject
+  association [0..1] to I_MDChangeProcessKPIRowVH         as _KPIUpdateStatusText   on  $projection.MDChgProcKPIUpdateStatus = _KPIUpdateStatusText.MDChgProcKPIUpdateStatus
+  association [0..*] to I_MDChgProcRecordMessages         as _RecordMessages        on  $projection.MasterDataChangeProcess = _RecordMessages.MasterDataChangeProcess
+                                                                                    and $projection.MDChgProcessStep        = _RecordMessages.MDChgProcessStep
+                                                                                    and $projection.MDChgProcessSrceSystem  = _RecordMessages.MDChgProcessSrceSystem
+                                                                                    and $projection.MDChgProcessSrceObject  = _RecordMessages.MDChgProcessSrceObject
+                                                                                    
+{
+    key MasterDataChangeProcess,
+    key MDChgProcessStep,
+    key MDChgProcessSrceSystem,
+    key MDChgProcessSrceObject,
+    key StatementDate,
+     BusinesPartner,
+    InformationScopeCode,
+    ReliabilityCode,
+    RevenueCurrency,
+    RevenueValue,
+          cast( case
+        when MDChgProcessSourceModified = '' then 'N'
+        when MDChgProcessSourceModified = 'X' then 'M'
+        else MDChgProcessSourceModified end as mdc_source_modified ) as MDChgProcKPIUpdateStatus,
+    MDChgProcSrceLastChgdDateTime,
+    MDChgProcessSourceModified,
+    MDChgProcessSourceModifBinary,
+    MDCChgProcessSourceIndex,
+    /*Associations*/
+    _BusinessPartner, 
+    _RecordType,
+    _KPIUpdateStatusText,
+    _RecordMessages 
+    
+}
