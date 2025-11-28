@@ -1,0 +1,36 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'TP View for FinOrg Data'
+@Metadata.ignorePropagatedAnnotations: false
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass: #MIXED
+}
+define view entity ZI_BPFinOrgDataGovTP as select from ZI_BPFinOrgDataGov
+association to parent I_BusinessPartnerGovTP as _BusinessPartnerGov    on     $projection.MasterDataChangeProcess = _BusinessPartnerGov.MasterDataChangeProcess
+                                                                          and $projection.MDChgProcessSrceSystem  = _BusinessPartnerGov.MDChgProcessSrceSystem
+                                                                          and $projection.MDChgProcessSrceObject  = _BusinessPartnerGov.MDChgProcessSrceObject
+                                                                          and $projection.BusinessPartnerUUID     = _BusinessPartnerGov.BusinessPartnerUUID
+
+{
+//  key _BusinessPartnerGov.BusinessPartnerUUID,
+  key cast ( hextobin('00000000000000000000000000000000') as sysuuid_x ) as BusinessPartnerUUID,
+  key cast ( hextobin('00000000000000000000000000000000') as sysuuid_x ) as statmentDateUUID,
+    key MasterDataChangeProcess,
+    key MDChgProcessSrceSystem,
+    key MDChgProcessSrceObject,
+    key cast( StatementDate as abap.char(8) ) as StatementDate,
+    @ObjectModel.editableFieldFor: 'StatementDate'
+    StatementDate as StatementDateForEdit,
+    MDChgProcessStep,
+    BusinesPartner,
+    InformationScopeCode,
+    ReliabilityCode,
+    RevenueCurrency,
+    RevenueValue,
+    MasterDataIsCurrent,
+    /* Associations */
+    _BusinessPartnerGov
+}
+where MasterDataIsCurrent = 'X'
