@@ -1,0 +1,90 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Fin Org Data( Consumption View )'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+@ObjectModel.usageType.dataClass: #TRANSACTIONAL
+@VDM.viewType:#CONSUMPTION
+define view entity ZC_FinOrgData_TP 
+as projection on ZI_BusinessPartnerFinOrgProcTP
+  association [0..1] to I_MDChangeProcessRecordTarget as _RecordTarget on  $projection.MasterDataChangeProcess          = _RecordTarget.MasterDataChangeProcess
+                                                                       and $projection.MDChgProcessSrceSystem           = _RecordTarget.MDChgProcessSrceSystem
+                                                                       and $projection.MDChgProcessSrceObject           = _RecordTarget.MDChgProcessSrceObject
+                                                                       and _RecordTarget.MDChgProcessSrceObjectTypeCode = '147'
+  association [0..*] to ZC_BPFINORGDATACHANGES        as _Changes      on  $projection.MasterDataChangeProcess = _Changes.MasterDataChangeProcess
+                                                                       and $projection.MDChgProcessStep        = _Changes.MDChgProcessStep
+                                                                       and $projection.MDChgProcessSrceSystem  = _Changes.MDChgProcessSrceSystem
+                                                                       and $projection.MDChgProcessSrceObject  = _Changes.MDChgProcessSrceObject
+                                                                       and $projection.StatementDate     = _Changes.StatementDate
+                                                                       and _Changes.MDChgProcessSourceModified = 'X'
+                                                                       
+
+{
+    key MasterDataChangeProcess,
+    key MDChgProcessStep,
+    key MDChgProcessSrceSystem,
+    key MDChgProcessSrceObject,
+    key StatementDate,
+    BusinesPartner,
+    @Consumption.valueHelpDefinition: [{  entity: {   name: 'ZC_MDInformationCode' , element: 'InformationCode'  } }] 
+    InformationScopeCode,
+    @Consumption.valueHelpDefinition: [{  entity: {   name: 'ZC_MDReliabilityCode' , element: 'ReliabilityCode'  } }] 
+    ReliabilityCode,
+     @Consumption.valueHelpDefinition: [{  entity: {   name: 'I_Currency' , element: 'Currency'  } }] 
+    @Semantics.currencyCode: true
+    RevenueCurrency,
+    @Semantics.amount.currencyCode: 'RevenueCurrency'
+    RevenueValue,
+    @Semantics.dateTime: true
+    MDChgProcSrceLastChgdDateTime,
+    MDChgProcessSourceModified,
+    MDChgProcessSourceModifBinary,
+    MDCChgProcessSourceIndex,
+          @ObjectModel.virtualElement: true
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_MDC_MATCH_GROUP_SADL_EXIT'
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_MDC_MATCH_GROUP_SADL_EXIT'
+  virtual SourceSystem                 : abap.sstring( 260 ),
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+  virtual AddressLine1Text             : abap.sstring( 260 ),
+          //AddressLine1Text,
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+  virtual MDChgProcModifdObjectsCount  : abap.sstring( 260 ),
+          _RecordType._KPIRecordTypeText.MDChangeProcKPIValueKeyDesc                   as MDChgProcKPIRecordTypeText,
+          @ObjectModel.text.element: ['MDChgProcKPIRecordTypeText']
+          _RecordType.MDChgProcKPIRecordType,
+          _BusinessPartner._KPIRecordStatusText.MDChangeProcKPIValueKeyDesc            as MDChgProcKPIRecordStatusText,
+          @ObjectModel.text.element: ['MDChgProcKPIRecordStatusText']
+          _BusinessPartner.MDChgProcessValidationStatus,
+          _KPIUpdateStatusText.MDChangeProcKPIValueKeyDesc                             as MDChgProcKPIUpdateStatusText,
+          @EndUserText.label: 'Row Type'
+          @ObjectModel.text.element: ['MDChgProcKPIUpdateStatusText']
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_BP_BUPAPROCTP2_FILTER_EXIT'
+          MDChgProcKPIUpdateStatus,
+          @EndUserText.label: 'Message Type'
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_BP_BUPAPROCTP2_FILTER_EXIT'
+  virtual MDChangeProcessMessageType   : symsgty,
+          @EndUserText.label: 'Log Message Class'
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_BP_BUPAPROCTP2_FILTER_EXIT'
+  virtual MDChangeProcessMessageID     : msgid,
+          @EndUserText.label: 'Log Message Number'
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_BP_BUPAPROCTP2_FILTER_EXIT'
+  virtual MDChangeProcessMessageNumber : msgno,
+          @EndUserText.label: 'Activation Result'
+          @ObjectModel.text.element: ['MDChgProcKPIRecordTargetText']
+          @ObjectModel.filter.transformedBy: 'ABAP:CL_BP_BUPAPROCTP2_FILTER_EXIT'
+          _BusinessPartner.MDChgProcessActivationTarget,
+          _BusinessPartner._RecordTargetText.MDChangeProcKPIValueKeyDesc               as MDChgProcKPIRecordTargetText,
+          @ObjectModel.text.element: ['MDChgProcReplicationStatusText']
+          _BusinessPartner.MDChgProcessReplicationStatus,
+          _BusinessPartner._ReplicationStatusText.MDChangeProcKPIValueKeyDesc          as MDChgProcReplicationStatusText,
+    
+    /* Associations */
+    _BusinessPartner : redirected to parent C_BusinessPartnerProcessTP,
+    _KPIUpdateStatusText,
+    _RecordMessages,
+    _RecordType,
+    _RecordTarget,
+    _Changes
+}
