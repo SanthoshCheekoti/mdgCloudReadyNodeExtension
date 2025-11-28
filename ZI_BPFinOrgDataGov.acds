@@ -1,0 +1,64 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Fin Org Data Governance View'
+@Metadata.ignorePropagatedAnnotations: true
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass: #MIXED
+}
+define view entity ZI_BPFinOrgDataGov as select from ZI_BPFinOrgDataProc
+/*+[hideWarning] { "IDS" : [ "CARDINALITY_CHECK" ] }*/
+association [0..1] to I_MasterDataChangeProcess as _MasterDataChangeProcess on  $projection.MasterDataChangeProcess = _MasterDataChangeProcess.MasterDataChangeProcess
+association [0..1] to I_BusinessPartnerGov      as _BusinessPartnerGov      on  $projection.MasterDataChangeProcess = _BusinessPartnerGov.MasterDataChangeProcess
+                                                                              and $projection.MDChgProcessStep        = _BusinessPartnerGov.MDChgProcessStep
+                                                                              and $projection.MDChgProcessSrceSystem  = _BusinessPartnerGov.MDChgProcessSrceSystem
+                                                                              and $projection.MDChgProcessSrceObject  = _BusinessPartnerGov.MDChgProcessSrceObject
+{
+    key MasterDataChangeProcess,
+    key MDChgProcessStep,
+    key MDChgProcessSrceSystem,
+    key MDChgProcessSrceObject,
+    key StatementDate,
+    InformationScopeCode,
+    BusinesPartner,
+    ReliabilityCode,
+    RevenueCurrency,
+    @Semantics: {amount.currencyCode: 'RevenueCurrency'}
+    RevenueValue,
+    cast(
+        case when MDChgProcessStep = _MasterDataChangeProcess.MDChgProcessCurrentStepNumber and _MasterDataChangeProcess.MDChgProcessCurrentStepNumber <> '0000' or
+                  MDChgProcessStep = '0001' and  _MasterDataChangeProcess.MDChgProcessCurrentStepNumber = '0000' then 'X'
+             else ' '
+        end as abap_boolean preserving type
+      )                                           as MasterDataIsCurrent,
+   //Expose parent association
+   _BusinessPartnerGov
+
+} where MDChgProcessSourceModified <> 'D'
+
+union all
+
+select from ZI_FINORGDATA
+association [0..1] to I_BusinessPartnerGov  as _BusinessPartnerGov  on  $projection.MasterDataChangeProcess = _BusinessPartnerGov.MasterDataChangeProcess
+                                                                    and $projection.MDChgProcessStep        = _BusinessPartnerGov.MDChgProcessStep
+                                                                    and $projection.MDChgProcessSrceSystem  = _BusinessPartnerGov.MDChgProcessSrceSystem
+                                                                    and $projection.MDChgProcessSrceObject  = _BusinessPartnerGov.MDChgProcessSrceObject
+
+{
+  key '000000000000'                              as MasterDataChangeProcess,
+  key '0000'                                      as MDChgProcessStep,
+  key ''                                          as MDChgProcessSrceSystem,
+  key Partner                            as MDChgProcessSrceObject,
+
+  key StatementDate, 
+      InformationScopeCode,
+      Partner as BusinesPartner,
+      ReliabilityCode,
+      RevenueCurrency,
+
+      revenue_value as revenueValue,
+      cast( 'X' as abap_boolean preserving type ) as MasterDataIsCurrent,
+       //Expose parent association
+   _BusinessPartnerGov
+}
