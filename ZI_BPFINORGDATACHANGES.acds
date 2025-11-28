@@ -1,0 +1,120 @@
+@AbapCatalog.sqlViewName: 'ZIBPFINOPROCCHG'
+
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Fin Org Data Changes'
+@Metadata.ignorePropagatedAnnotations: false
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass:#TRANSACTIONAL
+}
+define view ZI_BPFINORGDATACHANGES
+  as select from           ZI_BPFinOrgDataProc         as _Current
+    left outer to one join I_MDChangeProcessModelTable as _ModelTable on  _ModelTable.MDChgProcessModelTableName     = 'ZZFINORGDATA'
+                                                                      and _ModelTable.MDChgProcessSrceObjectTypeCode = '147'
+  association [1..1] to I_BusinessPartnerProcess as _BusinessPartner on  $projection.MasterDataChangeProcess = _BusinessPartner.MasterDataChangeProcess
+                                                                     and $projection.MDChgProcessStep        = _BusinessPartner.MDChgProcessStep
+                                                                     and $projection.MDChgProcessSrceSystem  = _BusinessPartner.MDChgProcessSrceSystem
+                                                                     and $projection.MDChgProcessSrceObject  = _BusinessPartner.MDChgProcessSrceObject
+
+{
+  key _Current.MasterDataChangeProcess,
+  key _Current.MDChgProcessStep,
+  key _Current.MDChgProcessSrceSystem,
+  key _Current.MDChgProcessSrceObject,
+  key _Current.StatementDate,
+  key _ModelTable.MDChgProcessModelTableName,
+  key cast ( '' as fieldname )                                             as MDChangeProcessModelFieldName,
+  key cast( concat(
+             concat(_Current.MDChgProcessSrceSystem, concat( '%%', _Current.MDChgProcessSrceObject ) ),
+              concat( '%%', _Current.StatementDate) ) as abap.char(1000) ) as MDChgProcessRecordObjectID,
+      _ModelTable.MDChangeProcModelTableDesc,
+      cast ('' as as4text )                                                as MDChangeProcessModelFieldDesc,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      cast( 'BPFinOrgData' as fieldname )                                  as MDChgProcModelNodeExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      cast( 'ZI_BusinessPartnerFinOrgProcTP' as fieldname )                as MDChgProcModTableExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as fieldname )                                              as MDChgProcModFieldExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as abap.char( 260 ) )                                       as MDChgProcCurrentAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as abap.char( 260 ) )                                       as MDChgProcPrevAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as boolean )                                                as MDChgProcessAttributeIsChanged,
+      _Current.MDChgProcessSourceModified,
+      cast ('' as abap.char( 260 ))                                        as MDChgProcessRecordObjectText,
+      /*associations*/
+      _BusinessPartner
+
+}
+where
+     _Current.MDChgProcessSourceModified = 'I'
+  or _Current.MDChgProcessSourceModified = 'D'
+
+union all select from     ZI_BPFinOrgDataProc         as _Current
+  left outer to one join  I_MDChangeProcessModelTable as _ModelTable on  _ModelTable.MDChgProcessModelTableName     = 'ZZFINORGDATA'
+                                                                     and _ModelTable.MDChgProcessSrceObjectTypeCode = '147'
+  left outer to many join I_MDChangeProcessModelField as _ModelField on  _ModelField.MDChgProcessModelTableName     = _ModelTable.MDChgProcessModelTableName
+                                                                     and _ModelField.MDChgProcessSrceObjectTypeCode = '147'
+
+
+association [1..1] to I_BusinessPartnerProcess as _BusinessPartner on  $projection.MasterDataChangeProcess = _BusinessPartner.MasterDataChangeProcess
+                                                                   and $projection.MDChgProcessStep        = _BusinessPartner.MDChgProcessStep
+                                                                   and $projection.MDChgProcessSrceSystem  = _BusinessPartner.MDChgProcessSrceSystem
+                                                                   and $projection.MDChgProcessSrceObject  = _BusinessPartner.MDChgProcessSrceObject
+{
+
+  key _Current.MasterDataChangeProcess,
+  key _Current.MDChgProcessStep,
+  key _Current.MDChgProcessSrceSystem,
+  key _Current.MDChgProcessSrceObject,
+  key _Current.StatementDate,
+      //  key _ModelField.MDChgProcessModelTableName,
+  key _ModelField.MDChgProcessModelTableName as MDChgProcessModelTableName,
+  key _ModelField.MDChangeProcessModelFieldName as MDChangeProcessModelFieldName,
+  key cast( concat(
+            concat(_Current.MDChgProcessSrceSystem, concat( '%%', _Current.MDChgProcessSrceObject ) ),
+          concat( '%%',_Current.StatementDate) ) as abap.char(1000) )                                 as MDChgProcessRecordObjectID,
+      _ModelTable.MDChangeProcModelTableDesc,
+      _ModelField.MDChangeProcessModelFieldDesc as MDChangeProcessModelFieldDesc,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      cast( 'BPFinOrgData' as fieldname )                                                             as MDChgProcModelNodeExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      cast( 'ZI_BusinessPartnerFinOrgProcTP' as fieldname )                                           as MDChgProcModTableExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as fieldname )                                                                         as MDChgProcModFieldExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as abap.char( 260 ) )                                                                  as MDChgProcCurrentAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as abap.char( 260 ) )                                                                  as MDChgProcPrevAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      cast( '' as boolean )                                                                           as MDChgProcessAttributeIsChanged,
+      _Current.MDChgProcessSourceModified,
+      cast ('' as abap.char( 260 ))                                                                   as MDChgProcessRecordObjectText,
+      _BusinessPartner
+
+}
+where
+  _Current.MDChgProcessSourceModified = 'X'
