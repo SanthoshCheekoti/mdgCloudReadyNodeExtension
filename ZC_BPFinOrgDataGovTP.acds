@@ -1,0 +1,29 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Fin Org Data Governance'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+define view entity ZC_BPFinOrgDataGovTP
+  as projection on ZI_BPFinOrgDataGovTP
+{
+  key BusinessPartnerUUID,
+  key statmentDateUUID,
+  key MasterDataChangeProcess,
+  key MDChgProcessSrceSystem,
+  key MDChgProcessSrceObject,
+  key StatementDate,
+      StatementDateForEdit,
+      MDChgProcessStep,
+      BusinesPartner,
+      @Consumption.valueHelpDefinition: [{  entity: {   name: 'ZC_MDInformationCode' , element: 'InformationCode'  } }]
+      InformationScopeCode,
+      @Consumption.valueHelpDefinition: [{  entity: {   name: 'ZC_MDReliabilityCode' , element: 'ReliabilityCode'  } }]
+      ReliabilityCode,
+      @Consumption.valueHelpDefinition: [{  entity: {   name: 'I_Currency' , element: 'Currency'  } }]
+      @Semantics.currencyCode: true
+      RevenueCurrency,
+      @Semantics.amount.currencyCode: 'RevenueCurrency'
+      RevenueValue,
+      MasterDataIsCurrent,
+      /* Associations */
+      _BusinessPartnerGov : redirected to parent C_BusinessPartnerGovTP
+}
