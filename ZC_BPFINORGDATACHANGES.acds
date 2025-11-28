@@ -1,0 +1,48 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Fin Org Data Changes(consumption View)'
+@Metadata.ignorePropagatedAnnotations: true
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass: #MIXED
+}
+define view entity ZC_BPFINORGDATACHANGES
+  as select from ZI_BPFINORGDATACHANGES
+{
+  key MasterDataChangeProcess,
+  key MDChgProcessStep,
+  key MDChgProcessSrceSystem,
+  key MDChgProcessSrceObject,
+  key StatementDate,
+  key MDChgProcessModelTableName,
+  key MDChangeProcessModelFieldName,
+  key MDChgProcessRecordObjectID,
+      MDChangeProcModelTableDesc,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'
+      MDChangeProcessModelFieldDesc,
+      MDChgProcModelNodeExternalName,
+      MDChgProcModTableExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'      
+      MDChgProcModFieldExternalName,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'      
+      MDChgProcCurrentAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'      
+      MDChgProcPrevAttributeValue,
+      @ObjectModel.readOnly: true
+      @ObjectModel.virtualElement: true
+      @ObjectModel.virtualElementCalculatedBy: 'ABAP:CL_BP_BUPAPROCTP2_CALC_EXIT'      
+      MDChgProcessAttributeIsChanged,
+      MDChgProcessSourceModified,
+      MDChgProcessRecordObjectText,
+      /* Associations */
+      _BusinessPartner
+}
