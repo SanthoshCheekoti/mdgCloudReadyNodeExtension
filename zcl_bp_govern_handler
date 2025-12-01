@@ -1,0 +1,101 @@
+CLASS zcl_bp_govern_handler DEFINITION
+  PUBLIC
+  INHERITING FROM zcl_bp_staging_handler
+  FINAL
+  CREATE PROTECTED GLOBAL FRIENDS zbp_x_i_bpfinorgdata.
+
+  PUBLIC SECTION.
+    CLASS-METHODS class_constructor.
+    CLASS-DATA: reporting TYPE REF TO if_mdc_reporting.
+    INTERFACES zif_custom_node_govern_handler.
+
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+    CLASS-DATA instance TYPE REF TO zif_custom_node_govern_handler..
+    CLASS-METHODS get
+      RETURNING
+        VALUE(access) TYPE REF TO zif_custom_node_govern_handler.
+ENDCLASS.
+
+
+
+CLASS zcl_bp_govern_handler IMPLEMENTATION.
+  METHOD class_constructor.
+
+    process_handler = cl_mdc_process_handler=>get_instance( ).
+    reporting = cl_mdc_reporting=>get( ).
+  ENDMETHOD.
+
+  METHOD zif_custom_node_govern_handler~feature_control_finorgdata.
+
+    features_requested_by_gov = abap_true.
+
+    zif_bp_staging_handler~feature_control_finorgdata(
+      EXPORTING
+        keys     = keys
+        request  = request
+      IMPORTING
+        results  = results
+        failed   = failed
+        reported = reported
+    ).
+    CLEAR features_requested_by_gov.
+    LOOP AT results REFERENCE INTO DATA(result).
+      result->%field-statementdateforedit = COND #( WHEN result->statmentdateuuid IS INITIAL THEN if_abap_behv=>fc-f-read_only ELSE if_abap_behv=>fc-f-mandatory ).
+*      result->%is_draft = keys[ KEY entity COMPONENTS %key = result->%key ]-%is_draft.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD get.
+    access = instance = COND #( WHEN instance IS BOUND THEN instance ELSE NEW zcl_bp_govern_handler( ) ).
+  ENDMETHOD.
+
+  METHOD zif_custom_node_govern_handler~save.
+    cl_bp_govern_saver=>get( )->save( ).
+    cl_mdc_log=>save_all( ).
+    DATA key TYPE zbp_x_i_bpfinorgdata=>key-entity-partner.
+    DATA failed TYPE zbp_x_i_bpfinorgdata=>response-late-failed.
+    TRY.
+        cl_mdc_governance=>get( if_mdg_otc_const=>bpartner )->save_changes(
+          EXPORTING
+            creations = create
+            updates   = update
+            deletions = delete
+          CHANGING
+            reported  = reported
+        ).
+      CATCH cx_dynamic_check cx_mdc_model cx_mdc_configuration INTO DATA(exception).
+        DATA(message) = NEW symsg( CORRESPONDING #( if_t100_message=>default_textid ) ).
+        message->msgty = if_abap_behv_message=>severity-error.
+        cm_mdc_i_message=>report_message(
+          EXPORTING
+            key      = REF #( key )
+            message  = message->*
+          CHANGING
+            failed   = failed-businesspartner
+            reported = reported-businesspartner
+        ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD zif_custom_node_govern_handler~cleanup.
+    DATA key TYPE zbp_x_i_bpfinorgdata=>key-entity-partner.
+    DATA failed TYPE zbp_x_i_bpfinorgdata=>response-late.
+    process_handler->cleanup( IMPORTING messages = DATA(bopf_messages) ).
+    LOOP AT bopf_messages REFERENCE INTO DATA(bopf_message).
+      DATA(message) = NEW symsg( CORRESPONDING #( bopf_message->message->if_t100_message~t100key ) ).
+      CHECK message IS NOT INITIAL.
+      message->msgty = bopf_message->message->severity.
+      cm_mdc_i_message=>report_message(
+        EXPORTING
+          key      = REF #( key )
+          message  = message->*
+        CHANGING
+          failed   = failed-failed-businesspartner
+          reported = reported-businesspartner
+      ).
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.
