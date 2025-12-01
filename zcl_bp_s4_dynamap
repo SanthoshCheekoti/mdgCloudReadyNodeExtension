@@ -1,0 +1,163 @@
+CLASS zcl_bp_s4_dynamap DEFINITION
+  PUBLIC
+  INHERITING FROM cl_bp_s4_dynamap
+  FINAL
+    CREATE PROTECTED
+  GLOBAL FRIENDS if_mdc_responsibility .
+
+  PUBLIC SECTION.
+    CLASS-METHODS class_constructor.
+    METHODS if_mdc_dynamap~update_entities REDEFINITION.
+    METHODS if_mdc_dynamap~cumulative_table_names REDEFINITION.
+    METHODS if_bp_dynamap~move_inactives_to_actives REDEFINITION.
+    METHODS if_mdc_dynamap~deletable_entities REDEFINITION.
+    METHODS if_mdc_dynamap~deletable_entity REDEFINITION.
+    METHODS if_mdc_dynamap~entity REDEFINITION.
+    METHODS if_mdc_dynamap~modifiable_entities REDEFINITION.
+    METHODS if_mdc_dynamap~modifiable_entity REDEFINITION.
+    METHODS if_mdc_dynamap~processed_entities REDEFINITION.
+    METHODS if_mdc_dynamap~processed_entity REDEFINITION.
+    METHODS if_mdc_dynamap~processed_entity_key REDEFINITION.
+    METHODS if_mdc_dynamap~read_processed_entities REDEFINITION.
+
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_bp_s4_dynamap IMPLEMENTATION.
+  METHOD class_constructor.
+    client = cl_abap_syst=>get_client( ).
+    utility = cl_mdc_process_util=>get_instance( ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~cumulative_table_names.
+    table_names = super->if_mdc_dynamap~cumulative_table_names( data_definition_name ).
+    CHECK table_names IS INITIAL.
+    RETURN COND #( LET t = REF #( zcc_mdc_s4_bp=>ext-persistence-table ) IN
+
+                    "FinOrg Data
+                    WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+*                    or data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-governance-node-f
+                   THEN VALUE #( ( t->finorg_data ) )
+
+
+    ).
+
+  ENDMETHOD.
+
+  METHOD if_bp_dynamap~move_inactives_to_actives.
+    super->if_bp_dynamap~move_inactives_to_actives(
+      EXPORTING
+        inactives               = inactives
+        to_data_definition_name = to_data_definition_name
+        business_partner_number = business_partner_number
+      CHANGING
+        actives                 = actives
+        govern                  = govern
+    ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~deletable_entities.
+    type = super->if_mdc_dynamap~deletable_entities( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+          THEN NEW  zbp_i_bd_finorgdata=>delete-entities-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~deletable_entity.
+    type = super->if_mdc_dynamap~deletable_entity( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+          THEN NEW  zbp_i_bd_finorgdata=>entities-finorgdata(  ) ).
+
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~entity.
+    type = super->if_mdc_dynamap~entity( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+          THEN NEW  zbp_i_bd_finorgdata=>entity-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~modifiable_entities.
+    type = super->if_mdc_dynamap~modifiable_entities( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+     THEN NEW zbp_i_bd_finorgdata=>update-entities-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~modifiable_entity.
+    type = super->if_mdc_dynamap~modifiable_entity( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+    THEN NEW zbp_i_bd_finorgdata=>update-entity-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~processed_entities.
+    type = super->if_mdc_dynamap~processed_entities( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+    THEN NEW zbp_i_bd_finorgdata=>read-entities-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~processed_entity.
+    type = super->if_mdc_dynamap~processed_entity( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+     THEN NEW zbp_i_bd_finorgdata=>read-entity-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~processed_entity_key.
+    type = super->if_mdc_dynamap~processed_entity_key( data_definition_name ).
+    CHECK type IS INITIAL.
+    RETURN COND #( WHEN data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+   THEN NEW zbp_i_bd_finorgdata=>key-entity-finorgdata(  ) ).
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~read_processed_entities.
+    DATA(escapedcondition) = cl_abap_dyn_prg=>escape_quotes( condition ).
+    CASE data_definition_name.
+      WHEN zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data.
+        IF local_mode = abap_true.
+          READ ENTITIES OF i_businesspartnerprocesstp IN LOCAL MODE ##LOCAL_OK[I_BPSupplierProcessTP]
+          ENTITY bpprocessfinorgdata ALL FIELDS WITH CORRESPONDING #( keys )
+          RESULT DATA(finorgdata) FAILED DATA(failed) REPORTED DATA(reported) ##EML_READ_IN_LOCAL_MODE_OK.
+        ELSE.
+          READ ENTITIES OF i_businesspartnerprocesstp
+          ENTITY bpprocessfinorgdata ALL FIELDS WITH CORRESPONDING #( keys )
+          RESULT finorgdata FAILED failed REPORTED reported .
+        ENDIF.
+        SELECT * FROM @finorgdata AS a WHERE (escapedcondition) INTO CORRESPONDING FIELDS OF TABLE @entities.
+      WHEN OTHERS.
+        super->if_mdc_dynamap~read_processed_entities(
+          EXPORTING
+            data_definition_name = data_definition_name
+            keys                 = keys
+            local_mode           = local_mode
+            condition            = condition
+          CHANGING
+            entities             = entities
+        ).
+    ENDCASE.
+  ENDMETHOD.
+
+  METHOD if_mdc_dynamap~update_entities.
+    response = NEW cl_bp_i_bpprocesstp=>response-early( ).
+    DATA(typedresponse) = CAST cl_bp_i_bpprocesstp=>response-early( response ).
+    CASE data_definition_name.
+      WHEN zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data.
+        MODIFY ENTITIES OF i_businesspartnerprocesstp  ENTITY bpprocessfinorgdata UPDATE FROM modified_entities
+        REPORTED DATA(finorgresponse).
+        typedresponse->reported-bpprocessfinorgdata = finorgresponse-bpprocessfinorgdata.
+      WHEN OTHERS.
+        response = super->if_mdc_dynamap~update_entities(
+          data_definition_name = data_definition_name
+          modified_entities    = modified_entities
+        ).
+    ENDCASE.
+  ENDMETHOD.
+
+ENDCLASS.
