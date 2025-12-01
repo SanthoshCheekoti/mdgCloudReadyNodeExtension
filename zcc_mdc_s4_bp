@@ -1,0 +1,420 @@
+CLASS zcc_mdc_s4_bp DEFINITION
+  PUBLIC
+  INHERITING FROM cc_mdc_s4_bp
+
+  CREATE PROTECTED GLOBAL FRIENDS if_mdc_responsibility.  .
+
+  PUBLIC SECTION.
+    CLASS-DATA :
+      BEGIN OF node_ext_persistence READ-ONLY.
+        INCLUDE STRUCTURE cc_mdc_s4_bp=>s4-persistence-table AS s4. CLASS-DATA:
+        finorg_data TYPE mdc_strucobjname VALUE 'ZZFINORGDATA',
+      END OF node_ext_persistence.
+
+    CLASS-DATA BEGIN OF node_ext_inactive_table READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4-inactive-table AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZZZFINORGDATA_PR',
+      END OF node_ext_inactive_table.
+
+    CLASS-DATA BEGIN OF node_ext_draft_table READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4-draft-table AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZFINORG_PRC_DFT',
+      END OF node_ext_draft_table.
+
+    CLASS-DATA BEGIN OF node_ext_draft_view READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>draft-view AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZFINORG_PRC_DFT',
+      END OF node_ext_draft_view.
+
+    CLASS-DATA BEGIN OF node_ext_virtual_entity READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4virtualmodelentity AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZZBusinessPartnerFinOrgData',
+      END OF node_ext_virtual_entity.
+
+    CLASS-DATA BEGIN OF node_ext_virtualmodelfacet  READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4virtualmodelfacet AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZZBusinessPartnerFinOrgData',
+      END OF node_ext_virtualmodelfacet .
+    CLASS-DATA BEGIN OF node_ext_vmactivebase  READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vmactivebase AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE '',
+      END OF node_ext_vmactivebase .
+
+    CLASS-DATA BEGIN OF node_ext_vminactivebase READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vminactivebase AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZI_BPFinOrgDataProc',
+      END OF node_ext_vminactivebase .
+
+    CLASS-DATA BEGIN OF node_ext_vminactivenode READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vminactivenode AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZI_BusinessPartnerFinOrgProcTP',
+      END OF node_ext_vminactivenode.
+
+    CLASS-DATA BEGIN OF node_ext_vminactiveprojection READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vminactiveprojection AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZC_FINORGDATA_TP',
+      END OF node_ext_vminactiveprojection.
+
+    CLASS-DATA BEGIN OF node_ext_vminactivechangesnode READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vminactivechangesnode AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZI_BPFINORGDATACHANGES',
+      END OF node_ext_vminactivechangesnode.
+
+    CLASS-DATA BEGIN OF node_ext_vminactivechangesproj  READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vminactivechangesproj AS s4.
+    CLASS-DATA:
+      finorg_data TYPE mdc_strucobjname VALUE 'ZC_BPFINORGDATACHANGES',
+      END OF node_ext_vminactivechangesproj .
+
+    CLASS-DATA BEGIN OF node_ext_s4vmgovernancenode READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vmgovernancenode AS s4.
+    CLASS-DATA: finorg_data TYPE mdc_strucobjname VALUE 'ZI_BPFinOrgDataGovTP',
+                END OF node_ext_s4vmgovernancenode.
+
+    CLASS-DATA BEGIN OF node_ext_s4vmgovernancealias READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vmgovernancealias  AS s4.
+    CLASS-DATA: finorg_data TYPE mdc_strucobjname VALUE 'finOrgData',
+                END OF node_ext_s4vmgovernancealias.
+
+    CLASS-DATA BEGIN OF node_ext_s4vmgovernanceproj READ-ONLY.
+    INCLUDE STRUCTURE cc_mdc_s4_bp=>s4vmgovernanceproj  AS s4.
+    CLASS-DATA: finorg_data TYPE mdc_strucobjname VALUE 'ZC_BPFINORGDATAGOVTP',
+                END OF node_ext_s4vmgovernanceproj.
+
+    CLASS-DATA:
+      BEGIN OF ext READ-ONLY,
+        BEGIN OF persistence,
+          table LIKE node_ext_persistence,
+
+        END OF persistence,
+        BEGIN OF inactive,
+          table LIKE node_ext_inactive_table,
+        END OF inactive,
+        BEGIN OF draft,
+          table LIKE node_ext_draft_table,
+          view  LIKE node_ext_draft_view,
+        END OF draft,
+        BEGIN OF virtualmodel,
+          entity LIKE node_ext_virtual_entity,
+          facet  LIKE node_ext_virtualmodelfacet,
+          BEGIN OF active,
+            base LIKE node_ext_vmactivebase,
+          END OF active,
+          BEGIN OF inactive,
+            base       LIKE node_ext_vminactivebase,
+            node       LIKE node_ext_vminactivenode,
+            projection LIKE node_ext_vminactiveprojection,
+            BEGIN OF changes,
+              node       LIKE node_ext_vminactivechangesnode,
+              projection LIKE node_ext_vminactivechangesproj,
+            END OF changes,
+          END OF inactive,
+          BEGIN OF governance,
+            node       LIKE node_ext_s4vmgovernancenode,
+            projection LIKE node_ext_s4vmgovernanceproj,
+            alias      LIKE node_ext_s4vmgovernancealias,
+          END OF governance,
+        END OF virtualmodel,
+      END OF ext.
+    METHODS if_mdc_enumerating~get_inactive_for_entity REDEFINITION.
+    METHODS if_mdc_enumerating~get_active_for_inactive REDEFINITION.
+    METHODS if_mdc_enumerating~get_persistence_for_projection REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_for_projection REDEFINITION.
+    METHODS if_mdc_enumerating~get_proj_for_changes_proj REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_for_inactive_tab REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_tab_for_inactive REDEFINITION.
+    METHODS if_mdc_enumerating~get_persistence_for_inactive REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_for_persistence REDEFINITION.
+    METHODS if_mdc_enumerating~get_persistence_for_governance REDEFINITION.
+    METHODS if_mdc_enumerating~get_base_for_persistence REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactv_base_for_persistnc REDEFINITION.
+    METHODS if_mdc_enumerating~get_persistence_for_facet REDEFINITION.
+
+    METHODS if_mdc_enumerating~vm_facets REDEFINITION.
+    METHODS if_mdc_enumerating~vm_entities REDEFINITION.
+    METHODS if_mdc_enumerating~vm_inactive_nodes REDEFINITION.
+    METHODS if_mdc_enumerating~vm_governance_nodes REDEFINITION.
+    METHODS if_mdc_enumerating~vm_projection_nodes REDEFINITION.
+    METHODS if_mdc_enumerating~vm_changes_nodes REDEFINITION.
+    METHODS if_mdc_enumerating~persistence_tables REDEFINITION.
+    METHODS if_mdc_enumerating~draft_tables REDEFINITION.
+    METHODS if_mdc_enumerating~draft_views REDEFINITION.
+    METHODS if_mdc_enumerating~get_entity_camelcase REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_for_governance REDEFINITION.
+    METHODS if_mdc_enumerating~get_inactive_root REDEFINITION.
+    METHODS if_mdc_enumerating~get_entity_for_inactive REDEFINITION.
+    METHODS if_mdc_enumerating~get_governance_for_alias REDEFINITION.
+    CLASS-METHODS class_constructor.
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcc_mdc_s4_bp IMPLEMENTATION.
+
+  METHOD class_constructor.
+
+    ext-persistence-table = node_ext_persistence.
+    ext-persistence-table-s4 = s4-persistence-table.
+
+    ext-inactive-table = node_ext_inactive_table.
+    ext-inactive-table-s4 = s4-inactive-table.
+
+    ext-draft-table = node_ext_draft_table.
+    ext-draft-table-s4 = s4-draft-table.
+    ext-draft-view = node_ext_draft_view.
+    ext-draft-view-s4 = s4-draft-view.
+
+    ext-virtualmodel-entity = node_ext_virtual_entity.
+    ext-virtualmodel-entity-s4 = s4-virtualmodel-entity.
+    ext-virtualmodel-facet = node_ext_virtualmodelfacet.
+    ext-virtualmodel-facet-s4 = s4-virtualmodel-facet.
+
+    ext-virtualmodel-active-base = node_ext_vmactivebase.
+    ext-virtualmodel-active-base-s4 = s4-virtualmodel-active-base.
+    ext-virtualmodel-inactive-base = node_ext_vminactivebase.
+    ext-virtualmodel-inactive-base-s4 = s4-virtualmodel-inactive-base.
+    ext-virtualmodel-inactive-node = node_ext_vminactivenode.
+    ext-virtualmodel-inactive-node-s4 = s4-virtualmodel-inactive-node.
+    ext-virtualmodel-inactive-projection = node_ext_vminactiveprojection.
+    ext-virtualmodel-inactive-projection-s4 = s4-virtualmodel-inactive-projection.
+
+    ext-virtualmodel-inactive-changes-node = node_ext_vminactivechangesnode.
+    ext-virtualmodel-inactive-changes-node-s4 = s4-virtualmodel-inactive-changes-node.
+    ext-virtualmodel-inactive-changes-projection = node_ext_vminactivechangesproj.
+    ext-virtualmodel-inactive-changes-projection-s4 = s4-virtualmodel-inactive-changes-projection.
+
+    ext-virtualModel-governance-node = node_ext_s4vmGovernanceNode.
+    ext-virtualModel-governance-node-common = s4-virtualModel-governance-node.
+    ext-virtualModel-governance-projection = node_ext_s4vmGovernanceProj.
+    ext-virtualModel-governance-projection = node_ext_s4vmGovernanceProj.
+    ext-virtualModel-governance-alias = node_ext_s4vmGovernanceAlias.
+    ext-virtualModel-governance-alias-common = s4-virtualModel-governance-alias.
+
+  ENDMETHOD.
+  METHOD if_mdc_enumerating~draft_tables.
+    RETURN structured_values( ext-draft-table ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~draft_views.
+    RETURN structured_values( ext-draft-view ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_active_for_inactive.
+    RETURN get_corresponding(
+      original_entity = inactive
+      original_structure = ext-inactive-table
+      target_structure = ext-persistence-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_base_for_persistence.
+    RETURN get_corresponding(
+      original_entity = table
+      original_structure = ext-persistence-table
+      target_structure = ext-virtualmodel-active-base
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_entity_camelcase.
+    node = get_corresponding(
+      original_entity    = name
+      original_structure = ext-virtualmodel-inactive-node
+      target_structure   = ext-virtualmodel-inactive-node
+    ).
+    CHECK node IS INITIAL.
+    node = get_corresponding(
+      original_entity    = name
+      original_structure = ext-virtualmodel-governance-node
+      target_structure   = ext-virtualmodel-governance-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_entity_for_inactive.
+    RETURN get_corresponding(
+      original_entity    = node
+      original_structure = ext-virtualmodel-inactive-node
+      target_structure   = ext-virtualmodel-entity
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_governance_for_alias.
+    RETURN get_corresponding(
+        original_entity    = alias
+        original_structure = ext-virtualmodel-governance-alias
+        target_structure   = ext-virtualmodel-governance-node
+      ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_for_entity.
+    RETURN get_corresponding(
+      original_entity = entity
+      original_structure = ext-virtualmodel-entity
+      target_structure = ext-virtualmodel-inactive-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_for_governance.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-governance-node
+      target_structure = ext-virtualmodel-inactive-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_for_inactive_tab.
+    RETURN get_corresponding(
+      original_entity = inactive_table
+      original_structure = ext-inactive-table
+      target_structure = ext-virtualmodel-inactive-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_for_persistence.
+    RETURN get_corresponding(
+      original_entity = table
+      original_structure = ext-persistence-table
+      target_structure = ext-virtualmodel-inactive-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_for_projection.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-inactive-projection
+      target_structure = ext-virtualmodel-inactive-node
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_root.
+    IF node CP 'I_BPSup*'.
+      RETURN ext-virtualmodel-inactive-node-supplier_general.
+    ELSEIF node CP 'I_BPCust*' OR node CP 'I_CustAddrDepdntUnldgPtsProcTP'.
+      RETURN ext-virtualmodel-inactive-node-customer_general.
+    ELSE.
+      RETURN super->get_inactive_root( node = node ).
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactive_tab_for_inactive.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-inactive-node
+      target_structure = ext-inactive-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_inactv_base_for_persistnc.
+    RETURN get_corresponding(
+      original_entity = table
+      original_structure = ext-persistence-table
+      target_structure = ext-virtualmodel-inactive-base
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_persistence_for_facet.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-facet
+      target_structure = ext-persistence-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_persistence_for_governance.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-governance-node
+      target_structure = ext-persistence-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_persistence_for_inactive.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-inactive-node
+      target_structure = ext-persistence-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_persistence_for_projection.
+    RETURN get_corresponding(
+      original_entity = node
+      original_structure = ext-virtualmodel-inactive-projection
+      target_structure = ext-persistence-table
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~get_proj_for_changes_proj.
+    RETURN get_corresponding(
+      original_entity = changesprojection
+      original_structure = ext-virtualmodel-inactive-changes-projection
+      target_structure = ext-virtualmodel-inactive-projection
+    ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~persistence_tables.
+    RETURN structured_values( ext-persistence-table ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_changes_nodes.
+    RETURN structured_values( ext-virtualmodel-inactive-changes-node ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_entities.
+    RETURN structured_values( ext-virtualmodel-entity ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_facets.
+    RETURN structured_values( ext-virtualmodel-facet ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_governance_nodes.
+    RETURN structured_values( ext-virtualmodel-governance-node ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_inactive_nodes.
+    RETURN structured_values( ext-virtualmodel-inactive-node ).
+  ENDMETHOD.
+
+
+  METHOD if_mdc_enumerating~vm_projection_nodes.
+    RETURN structured_values( ext-virtualmodel-inactive-projection ).
+  ENDMETHOD.
+ENDCLASS.
