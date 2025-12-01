@@ -1,0 +1,26 @@
+CLASS zcl_mdc_governance_bp DEFINITION
+  PUBLIC
+  INHERITING FROM cl_mdc_governance_bp
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    METHODS constructor.
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_mdc_governance_bp IMPLEMENTATION.
+
+  METHOD constructor.
+
+    super->constructor( ).
+
+    deviating_field_mapping = VALUE #( BASE deviating_field_mapping ( entity    = zcc_mdc_s4_bp=>ext-virtualmodel-governance-node-finorg_data
+                                                                      db_field  = 'STATEMENT_DATE'
+                                                                      gov_field = 'STATEMENTDATEFOREDIT' ) ).
+
+  ENDMETHOD.
+ENDCLASS.
