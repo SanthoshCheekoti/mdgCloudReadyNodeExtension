@@ -1,0 +1,55 @@
+CLASS zcl_bp_staging_handler DEFINITION
+  PUBLIC
+  INHERITING FROM cl_bp_staging_handler
+
+  CREATE PUBLIC   GLOBAL FRIENDS zbp_i_bd_finorgdata if_mdc_responsibility.
+
+  PUBLIC SECTION.
+    INTERFACES zif_bp_staging_handler.
+  PROTECTED SECTION.
+
+  PRIVATE SECTION.
+    CLASS-METHODS get ##RELAX
+      RETURNING VALUE(access) TYPE REF TO if_bp_staging_handler.
+ENDCLASS.
+
+
+
+CLASS zcl_bp_staging_handler IMPLEMENTATION.
+
+  METHOD zif_bp_staging_handler~mass_edit_finorgdata.
+    if_mdc_staging_handler~mass_edit(
+      EXPORTING
+        mass_edit = mass_edit
+      CHANGING
+        result    = result
+    ).
+  ENDMETHOD.
+
+  METHOD get.
+    RETURN CAST #( get_handler( '147' ) ).
+  ENDMETHOD.
+
+  METHOD zif_bp_staging_handler~set_status_finorgdata.
+    cl_bp_staging_derivate=>get( zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data )->set_record_status( keys ).
+  ENDMETHOD.
+
+  METHOD zif_bp_staging_handler~feature_control_finorgdata.
+    DATA ls_result TYPE REF TO data.
+    DATA(feature_staging) = NEW zbp_i_bd_finorgdata=>feature-finorgdata( ).
+    MOVE-CORRESPONDING keys TO feature_staging->keys.
+    MOVE-CORRESPONDING request TO feature_staging->request.
+    feature_control_by_mdc_prop(
+      EXPORTING
+        keys                 = feature_staging->keys
+        data_definition_name = zcc_mdc_s4_bp=>ext-virtualmodel-inactive-node-finorg_data
+      CHANGING
+        feature_control      = feature_staging->results
+        failed               = failed-finorgdata
+        reported             = reported-finorgdata
+    ).
+  ENDMETHOD.
+
+
+
+ENDCLASS.
